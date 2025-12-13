@@ -86,9 +86,14 @@ export function ResultModal({ isOpen, onClose, cgpa, totalCredits, weightedSum }
         >
           {/* Close Button */}
           <button
-            onClick={onClose}
-            className="absolute top-4 right-4 z-10 p-2 rounded-full bg-white/90 hover:bg-white text-[#FF6B35] hover:text-[#FF6B35]/80 transition-colors shadow-md"
+            onClick={(e) => {
+              e.preventDefault()
+              e.stopPropagation()
+              onClose()
+            }}
+            className="absolute top-4 right-4 z-50 p-2 rounded-full bg-white/90 hover:bg-white text-[#FF6B35] hover:text-[#FF6B35]/80 transition-colors shadow-md cursor-pointer"
             aria-label="Close"
+            type="button"
           >
             <X className="h-5 w-5" />
           </button>
