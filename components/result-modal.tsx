@@ -13,6 +13,12 @@ interface ResultModalProps {
   weightedSum: number
 }
 
+// ── Circular SVG progress ring constants ──────────────────────
+const RING_R = 52
+const STROKE_W = 8
+const NORM_R = RING_R - STROKE_W / 2
+const CIRCUMFERENCE = NORM_R * 2 * Math.PI
+
 export function ResultModal({ isOpen, onClose, cgpa, totalCredits, weightedSum }: ResultModalProps) {
   const [showConfetti, setShowConfetti] = useState(false)
   const [windowSize, setWindowSize] = useState({ width: 0, height: 0 })
@@ -26,26 +32,18 @@ export function ResultModal({ isOpen, onClose, cgpa, totalCredits, weightedSum }
   }, [isOpen, cgpa])
 
   useEffect(() => {
-    const handleResize = () => {
-      setWindowSize({ width: window.innerWidth, height: window.innerHeight })
-    }
-    
+    const handleResize = () => setWindowSize({ width: window.innerWidth, height: window.innerHeight })
     handleResize()
     window.addEventListener("resize", handleResize)
     return () => window.removeEventListener("resize", handleResize)
   }, [])
 
-  // Close on Escape key
   useEffect(() => {
-    const handleEscape = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && isOpen) onClose()
-    }
-    
+    const handleEscape = (e: KeyboardEvent) => { if (e.key === "Escape" && isOpen) onClose() }
     if (isOpen) {
       document.addEventListener("keydown", handleEscape)
       document.body.style.overflow = "hidden"
     }
-    
     return () => {
       document.removeEventListener("keydown", handleEscape)
       document.body.style.overflow = "unset"
@@ -62,6 +60,8 @@ export function ResultModal({ isOpen, onClose, cgpa, totalCredits, weightedSum }
     return "Keep Improving!"
   }
 
+  const strokeDashoffset = CIRCUMFERENCE - (cgpa / 10) * CIRCUMFERENCE
+
   return (
     <>
       {showConfetti && (
@@ -73,211 +73,139 @@ export function ResultModal({ isOpen, onClose, cgpa, totalCredits, weightedSum }
           gravity={0.3}
         />
       )}
-      
-      {/* Custom Modal */}
-      <div 
+
+      {/* Backdrop */}
+      <div
         className="fixed inset-0 z-50 flex items-center justify-center p-4"
-        style={{ backgroundColor: "rgba(0, 0, 0, 0.5)" }}
+        style={{ backgroundColor: "rgba(0,0,0,0.55)", backdropFilter: "blur(4px)" }}
         onClick={onClose}
       >
-        <div 
-          className="relative bg-white rounded-lg shadow-2xl w-full max-w-md max-h-[90vh] overflow-y-auto"
+        {/* Modal */}
+        <div
+          className="relative bg-white rounded-3xl shadow-2xl w-full max-w-sm overflow-hidden animate-fade-in-scale"
           onClick={(e) => e.stopPropagation()}
         >
-          {/* Close Button */}
+          {/* Close button */}
           <button
-            onClick={(e) => {
-              e.preventDefault()
-              e.stopPropagation()
-              onClose()
-            }}
-            className="absolute top-4 right-4 z-50 p-2 rounded-full bg-white/90 hover:bg-white text-[#FF6B35] hover:text-[#FF6B35]/80 transition-colors shadow-md cursor-pointer"
+            onClick={(e) => { e.preventDefault(); e.stopPropagation(); onClose() }}
+            className="absolute top-3 right-3 z-50 p-1.5 rounded-full bg-white/90 hover:bg-white text-[#FF6B35] hover:text-[#FF6B35]/70 transition-colors shadow-md cursor-pointer"
             aria-label="Close"
             type="button"
           >
-            <X className="h-5 w-5" />
+            <X className="h-4 w-4" />
           </button>
 
-          {/* Content */}
-          <div 
-            style={{ 
-              backgroundColor: "#FFFFFF",
-              borderRadius: "8px",
-              overflow: "hidden",
-              width: "100%",
-              maxWidth: "448px",
-              margin: "0 auto"
-            }}
+          {/* Header */}
+          <div
+            className="px-6 pt-7 pb-5 text-white text-center"
+            style={{ background: "linear-gradient(135deg, #FF6B35 0%, #ff9b6c 100%)" }}
           >
-            {/* Header */}
-            <div style={{ 
-              padding: "24px", 
-              backgroundColor: "#FF6B35",
-              color: "#FFFFFF",
-              position: "relative"
-            }}>
-              <div style={{ 
-                textAlign: "center",
-                position: "relative",
-                zIndex: 10
-              }}>
-                <div style={{ 
-                  display: "flex", 
-                  justifyContent: "center",
-                  marginBottom: "12px"
-                }}>
-                  <Award 
-                    style={{ 
-                      width: "48px", 
-                      height: "48px",
-                      color: "#FFFFFF"
-                    }} 
+            <div className="flex justify-center mb-2">
+              <Award className="w-10 h-10 text-white/90" />
+            </div>
+            <h2 className="text-xl font-bold font-heading tracking-tight">
+              {getGradeDescription(cgpa)}
+            </h2>
+          </div>
+
+          {/* Body */}
+          <div className="px-6 py-6 space-y-5">
+
+            {/* Circular progress + CGPA */}
+            <div className="flex justify-center">
+              <div className="relative inline-flex items-center justify-center">
+                <svg width={RING_R * 2} height={RING_R * 2} className="-rotate-90">
+                  {/* Track */}
+                  <circle
+                    cx={RING_R}
+                    cy={RING_R}
+                    r={NORM_R}
+                    fill="none"
+                    stroke="#F5E7C6"
+                    strokeWidth={STROKE_W}
                   />
+                  {/* Progress */}
+                  <circle
+                    cx={RING_R}
+                    cy={RING_R}
+                    r={NORM_R}
+                    fill="none"
+                    stroke="#FF6B35"
+                    strokeWidth={STROKE_W}
+                    strokeLinecap="round"
+                    strokeDasharray={CIRCUMFERENCE}
+                    strokeDashoffset={strokeDashoffset}
+                    className="animate-draw-ring"
+                  />
+                </svg>
+
+                {/* Center text */}
+                <div className="absolute inset-0 flex flex-col items-center justify-center">
+                  <span
+                    className="text-3xl font-bold font-heading leading-none"
+                    style={{ color: "#FF6B35" }}
+                  >
+                    {cgpa.toFixed(2)}
+                  </span>
+                  <span className="text-[10px] text-gray-400 font-medium mt-0.5">/ 10.0</span>
                 </div>
-                <h2 style={{ 
-                  fontSize: "24px",
-                  fontWeight: "bold",
-                  color: "#FFFFFF",
-                  margin: 0,
-                  fontFamily: "Poppins, sans-serif"
-                }}>
-                  {getGradeDescription(cgpa)}
-                </h2>
               </div>
             </div>
 
-            {/* Main Content */}
-            <div style={{ padding: "24px" }}>
-              {/* CGPA Display */}
-              <div style={{ textAlign: "center", marginBottom: "16px" }}>
-                <p style={{ 
-                  fontSize: "12px",
-                  textTransform: "uppercase",
-                  letterSpacing: "0.05em",
-                  fontWeight: "500",
-                  color: "#6B7280",
-                  margin: "0 0 8px 0"
-                }}>
-                  Your CGPA
+            {/* Divider */}
+            <div style={{ borderTop: "1px solid #F3F4F6" }} />
+
+            {/* Stats grid */}
+            <div className="grid grid-cols-2 gap-3">
+              <div
+                className="p-3 rounded-2xl text-center"
+                style={{ backgroundColor: "#F5E7C6" }}
+              >
+                <p className="text-[11px] font-semibold uppercase tracking-wide mb-1" style={{ color: "#2B2B2B" }}>
+                  Credits
                 </p>
-                <div style={{ 
-                  fontSize: "48px",
-                  fontWeight: "bold",
-                  color: "#FF6B35",
-                  margin: "8px 0",
-                  fontFamily: "Poppins, sans-serif"
-                }}>
-                  {cgpa.toFixed(2)}
-                </div>
-                <p style={{ 
-                  fontSize: "12px",
-                  color: "#9CA3AF",
-                  margin: 0
-                }}>
-                  Out of 10.0
+                <p className="text-2xl font-bold" style={{ color: "#FF6B35" }}>
+                  {totalCredits}
                 </p>
               </div>
-
-              <div style={{ 
-                borderTop: "1px solid #E5E7EB",
-                margin: "16px 0"
-              }} />
-
-              {/* Additional Info Grid */}
-              <div style={{ 
-                display: "grid",
-                gridTemplateColumns: "1fr 1fr",
-                gap: "12px",
-                marginBottom: "16px"
-              }}>
-                <div style={{ 
-                  padding: "12px",
-                  backgroundColor: "#F5E7C6",
-                  borderRadius: "8px",
-                  textAlign: "center"
-                }}>
-                  <p style={{ 
-                    fontSize: "12px",
-                    fontWeight: "500",
-                    color: "#2B2B2B",
-                    margin: "0 0 4px 0"
-                  }}>
-                    Credits
-                  </p>
-                  <p style={{ 
-                    fontSize: "24px",
-                    fontWeight: "bold",
-                    color: "#FF6B35",
-                    margin: 0
-                  }}>
-                    {totalCredits}
-                  </p>
-                </div>
-                <div style={{ 
-                  padding: "12px",
-                  backgroundColor: "#F5E7C6",
-                  borderRadius: "8px",
-                  textAlign: "center"
-                }}>
-                  <p style={{ 
-                    fontSize: "12px",
-                    fontWeight: "500",
-                    color: "#2B2B2B",
-                    margin: "0 0 4px 0"
-                  }}>
-                    Weighted Sum
-                  </p>
-                  <p style={{ 
-                    fontSize: "24px",
-                    fontWeight: "bold",
-                    color: "#FF6B35",
-                    margin: 0
-                  }}>
-                    {weightedSum.toFixed(2)}
-                  </p>
-                </div>
-              </div>
-
-              {/* Formula Reference */}
-              <div style={{ 
-                padding: "12px",
-                backgroundColor: "#F5E7C6",
-                border: "2px solid #FF6B35",
-                borderRadius: "8px",
-                marginBottom: "16px"
-              }}>
-                <p style={{ 
-                  fontSize: "12px",
-                  fontWeight: "500",
-                  color: "#2B2B2B",
-                  margin: "0 0 4px 0"
-                }}>
-                  Formula:
+              <div
+                className="p-3 rounded-2xl text-center"
+                style={{ backgroundColor: "#F5E7C6" }}
+              >
+                <p className="text-[11px] font-semibold uppercase tracking-wide mb-1" style={{ color: "#2B2B2B" }}>
+                  Weighted Sum
                 </p>
-                <p style={{ 
-                  fontSize: "12px",
-                  fontFamily: "monospace",
-                  color: "#FF6B35",
-                  margin: 0
-                }}>
-                  CGPA = Σ(SGPA × Credits) / Σ(Credits)
+                <p className="text-2xl font-bold" style={{ color: "#FF6B35" }}>
+                  {weightedSum.toFixed(2)}
                 </p>
               </div>
+            </div>
 
+            {/* Formula */}
+            <div
+              className="px-4 py-3 rounded-2xl border-2"
+              style={{ backgroundColor: "#F5E7C6", borderColor: "rgba(255,107,53,0.35)" }}
+            >
+              <p className="text-[11px] font-semibold uppercase tracking-wide mb-1" style={{ color: "#2B2B2B" }}>
+                Formula Used
+              </p>
+              <p className="text-xs font-mono" style={{ color: "#FF6B35" }}>
+                CGPA = Σ(SGPA × Credits) / Σ(Credits)
+              </p>
             </div>
           </div>
 
-          {/* Action Buttons - Outside capture area */}
-          <div style={{ backgroundColor: "#FFFFFF" }} className="p-4 border-t rounded-b-lg">
-            {/* Close Button */}
+          {/* Footer */}
+          <div className="px-6 pb-6">
             <Button
               onClick={onClose}
-              className="w-full text-white"
-              style={{ backgroundColor: "#FF6B35" }}
+              className="w-full h-11 text-white rounded-2xl font-semibold tracking-wide transition-all hover:scale-[1.02] hover:shadow-lg active:scale-[0.98]"
+              style={{ background: "linear-gradient(135deg, #FF6B35 0%, #ff8c5a 100%)" }}
             >
               Close
             </Button>
           </div>
+
         </div>
       </div>
     </>

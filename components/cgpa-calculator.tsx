@@ -17,8 +17,14 @@ interface Semester {
 
 export default function CGPACalculator() {
   const [semesters, setSemesters] = useState<Semester[]>([
-    { id: 1, sgpa: "", credits: "" },
-    { id: 2, sgpa: "", credits: "" },
+    { id: 1, sgpa: "9.22", credits: "18" },
+    { id: 2, sgpa: "9.16", credits: "19" },
+    { id: 3, sgpa: "7.75", credits: "24" },
+    { id: 4, sgpa: "7.72", credits: "23" },
+    { id: 5, sgpa: "7.8",  credits: "22" },
+    { id: 6, sgpa: "7.93", credits: "23" },
+    { id: 7, sgpa: "8.66", credits: "19" },
+    { id: 8, sgpa: "10",   credits: "12" },
   ])
   const [cgpa, setCgpa] = useState<number | null>(null)
   const [totalCredits, setTotalCredits] = useState<number>(0)
@@ -34,7 +40,6 @@ export default function CGPACalculator() {
       try {
         const parsed = JSON.parse(saved)
         if (Array.isArray(parsed) && parsed.length > 0) {
-          // Use functional update to avoid triggering the effect again
           setSemesters(() => parsed)
         }
       } catch (e) {
@@ -73,8 +78,7 @@ export default function CGPACalculator() {
 
     for (const sem of semesters) {
       const semErrors: { sgpa?: string; credits?: string } = {}
-      
-      // Validate SGPA
+
       if (!sem.sgpa || sem.sgpa.trim() === "") {
         semErrors.sgpa = "SGPA is required"
         hasErrors = true
@@ -92,7 +96,6 @@ export default function CGPACalculator() {
         }
       }
 
-      // Validate Credits
       if (!sem.credits || sem.credits.trim() === "") {
         semErrors.credits = "Credits are required"
         hasErrors = true
@@ -117,10 +120,7 @@ export default function CGPACalculator() {
   }
 
   const calculateCGPA = () => {
-    // Validate inputs first
-    if (!validateInputs()) {
-      return
-    }
+    if (!validateInputs()) return
 
     let sumWeightedSGPA = 0
     let sumCredits = 0
@@ -143,7 +143,7 @@ export default function CGPACalculator() {
       setTotalCredits(sumCredits)
       setWeightedSum(sumWeightedSGPA)
       setShowModal(true)
-      setErrors({}) // Clear errors on successful calculation
+      setErrors({})
     }
   }
 
@@ -162,30 +162,66 @@ export default function CGPACalculator() {
 
   return (
     <div className="min-h-screen" style={{ backgroundColor: "#F5E7C6" }}>
-      {/* Navbar */}
       <Navbar onInfoClick={() => setShowInfoModal(true)} />
 
-      <div className="max-w-4xl mx-auto px-4 py-8">
-        {/* Header */}
-        <div className="text-center mb-8 space-y-3">
-          <h2 className="text-3xl sm:text-4xl font-bold font-heading text-[#2B2B2B]">
-            Calculate Your CGPA
+      <div className="max-w-4xl mx-auto px-4 py-10">
+
+        {/* ── Hero ──────────────────────────────────────────── */}
+        <div className="text-center mb-10 space-y-4 animate-fade-in-up">
+          {/* Pill badge */}
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold tracking-wide"
+            style={{ backgroundColor: "rgba(255,107,53,0.12)", color: "#FF6B35", border: "1px solid rgba(255,107,53,0.25)" }}>
+            <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#FF6B35] animate-pulse" />
+            Smart CGPA Calculator
+          </div>
+
+          <h2 className="text-3xl sm:text-5xl font-bold font-heading text-[#2B2B2B] leading-tight">
+            Calculate Your{" "}
+            <span
+              className="relative inline-block"
+              style={{
+                background: "linear-gradient(135deg, #FF6B35 0%, #ff9a6c 100%)",
+                WebkitBackgroundClip: "text",
+                WebkitTextFillColor: "transparent",
+                backgroundClip: "text",
+              }}
+            >
+              CGPA
+            </span>
           </h2>
-          <p className="text-base text-[#2B2B2B]/70 max-w-2xl mx-auto">
-            Enter your semester details below
+
+          <p className="text-base text-[#2B2B2B]/60 max-w-md mx-auto leading-relaxed">
+            Enter your semester SGPA &amp; credits below — your result is instant.
           </p>
         </div>
 
-        {/* Main Calculator Card */}
-        <Card className="shadow-xl border-2 bg-white" style={{ borderColor: "#FF6B35" }}>
-          <CardHeader className="space-y-2 border-b pb-4" style={{ borderColor: "#FF6B35" }}>
-            <CardTitle className="text-2xl font-heading text-[#2B2B2B]">Semester Details</CardTitle>
-            <CardDescription className="text-[#2B2B2B]/60">
-              Enter SGPA and Credits for each semester
-            </CardDescription>
+        {/* ── Main card ─────────────────────────────────────── */}
+        <Card
+          className="shadow-2xl border-2 bg-white rounded-3xl overflow-hidden animate-fade-in-up"
+          style={{ borderColor: "#FF6B35", animationDelay: "80ms" }}
+        >
+          {/* Card header accent strip */}
+          <div className="h-1 w-full" style={{ background: "linear-gradient(90deg, #FF6B35 0%, #ffb088 50%, #FF6B35 100%)" }} />
+
+          <CardHeader className="space-y-1 border-b pb-4 pt-5 px-6" style={{ borderColor: "rgba(255,107,53,0.2)" }}>
+            <div className="flex items-center justify-between">
+              <div>
+                <CardTitle className="text-xl font-heading text-[#2B2B2B]">Semester Details</CardTitle>
+                <CardDescription className="text-[#2B2B2B]/55 text-sm mt-0.5">
+                  Enter SGPA and Credits for each semester
+                </CardDescription>
+              </div>
+              <div
+                className="text-xs font-bold px-2.5 py-1 rounded-lg"
+                style={{ backgroundColor: "rgba(255,107,53,0.1)", color: "#FF6B35" }}
+              >
+                {semesters.length} {semesters.length === 1 ? "Semester" : "Semesters"}
+              </div>
+            </div>
           </CardHeader>
-          <CardContent className="space-y-5 pt-6">
-            {/* Semester Rows */}
+
+          <CardContent className="space-y-4 pt-5 px-6 pb-6">
+            {/* Semester rows */}
             <div className="space-y-3">
               {semesters.map((sem, index) => (
                 <SemesterRow
@@ -202,31 +238,31 @@ export default function CGPACalculator() {
               ))}
             </div>
 
-            {/* Add Semester Button */}
+            {/* Add Semester */}
             <Button
               variant="outline"
               onClick={addSemester}
-              className="w-full border-dashed border-2 h-11"
+              className="w-full border-dashed border-2 h-11 rounded-2xl font-semibold transition-all hover:scale-[1.01] active:scale-[0.99]"
               style={{ borderColor: "#FF6B35", color: "#FF6B35" }}
             >
-              <Plus className="h-5 w-5 mr-2" />
+              <Plus className="h-4 w-4 mr-2" />
               Add Semester
             </Button>
 
-            {/* Action Buttons */}
-            <div className="flex flex-col sm:flex-row gap-3 pt-2">
+            {/* Action buttons */}
+            <div className="flex flex-col sm:flex-row gap-3 pt-1">
               <Button
                 onClick={calculateCGPA}
-                className="flex-1 text-white shadow-lg h-11 font-semibold"
-                style={{ backgroundColor: "#FF6B35" }}
+                className="flex-1 text-white shadow-lg h-11 rounded-2xl font-semibold tracking-wide transition-all hover:scale-[1.02] hover:shadow-xl active:scale-[0.98]"
+                style={{ background: "linear-gradient(135deg, #FF6B35 0%, #ff8c5a 100%)" }}
               >
-                <Calculator className="h-5 w-5 mr-2" />
+                <Calculator className="h-4 w-4 mr-2" />
                 Calculate CGPA
               </Button>
               <Button
                 onClick={clearAll}
                 variant="outline"
-                className="sm:w-auto h-11"
+                className="sm:w-auto h-11 rounded-2xl font-medium transition-all hover:scale-[1.02] active:scale-[0.98]"
                 style={{ borderColor: "#2B2B2B", color: "#2B2B2B" }}
               >
                 <Trash2 className="h-4 w-4 mr-2" />
@@ -236,7 +272,7 @@ export default function CGPACalculator() {
           </CardContent>
         </Card>
 
-        {/* Result Modal with Confetti */}
+        {/* ── Modals ────────────────────────────────────────── */}
         <ResultModal
           isOpen={showModal}
           onClose={() => setShowModal(false)}
@@ -244,17 +280,14 @@ export default function CGPACalculator() {
           totalCredits={totalCredits}
           weightedSum={weightedSum}
         />
-
-        {/* Info Modal */}
         <InfoModal
           isOpen={showInfoModal}
           onClose={() => setShowInfoModal(false)}
         />
 
-        {/* Footer */}
-        <footer className="mt-12 py-6 border-t" style={{ borderColor: "#FF6B35" }}>
-          <div className="flex flex-col items-center justify-center gap-4">
-            {/* Action Buttons */}
+        {/* ── Footer ────────────────────────────────────────── */}
+        <footer className="mt-14 py-6 border-t" style={{ borderColor: "rgba(255,107,53,0.3)" }}>
+          <div className="flex flex-col items-center gap-4">
             <div className="flex flex-wrap items-center justify-center gap-3">
               <a
                 href="https://github.com/SagarSuryakantWaghmare/cgpa-calculator-pro"
@@ -263,12 +296,8 @@ export default function CGPACalculator() {
               >
                 <Button
                   variant="outline"
-                  className="gap-2 border-2"
-                  style={{ 
-                    borderColor: "#FF6B35", 
-                    color: "#FF6B35",
-                    backgroundColor: "white"
-                  }}
+                  className="gap-2 border-2 rounded-xl font-medium transition-all hover:scale-[1.03] active:scale-[0.97]"
+                  style={{ borderColor: "#FF6B35", color: "#FF6B35", backgroundColor: "white" }}
                 >
                   <Star className="h-4 w-4 fill-current" />
                   Star on GitHub
@@ -276,20 +305,12 @@ export default function CGPACalculator() {
               </a>
               <Button
                 variant="outline"
-                className="gap-2 border-2"
-                style={{ 
-                  borderColor: "#FF6B35", 
-                  color: "#FF6B35",
-                  backgroundColor: "white"
-                }}
+                className="gap-2 border-2 rounded-xl font-medium transition-all hover:scale-[1.03] active:scale-[0.97]"
+                style={{ borderColor: "#FF6B35", color: "#FF6B35", backgroundColor: "white" }}
                 onClick={() => {
                   const url = window.location.href
                   if (navigator.share) {
-                    navigator.share({
-                      title: "CGPA Calculator",
-                      text: "Check out this amazing CGPA Calculator!",
-                      url: url
-                    }).catch(() => {
+                    navigator.share({ title: "CGPA Calculator", text: "Check out this amazing CGPA Calculator!", url }).catch(() => {
                       navigator.clipboard.writeText(url)
                       alert("Link copied to clipboard!")
                     })
@@ -303,11 +324,12 @@ export default function CGPACalculator() {
                 Share Website
               </Button>
             </div>
-            <p className="text-xs" style={{ color: "#2B2B2B" }}>
+            <p className="text-xs font-medium" style={{ color: "#2B2B2B/60" }}>
               Made with ❤️ for students everywhere
             </p>
           </div>
         </footer>
+
       </div>
     </div>
   )
